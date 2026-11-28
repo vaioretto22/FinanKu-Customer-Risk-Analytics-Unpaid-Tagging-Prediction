@@ -4,7 +4,7 @@ End-to-end banking analytics portfolio project: data audit, feature engineering,
 SQL (PostgreSQL), statistical analysis, machine learning classification, shifted-window validation,
 Power BI dashboard and business report.
 
-> **Status: Phase 5 complete, Phase 6 (machine learning) in progress.**
+> **Status: Phase 7 complete, Phase 8 next.**
 > SQL scripts were executed locally and validated on 2026-11-28 (see [`sql/README.md`](sql/README.md)).
 
 ## Project status
@@ -16,8 +16,8 @@ Power BI dashboard and business report.
 | 3 | Exploratory data analysis | Done |
 | 4 | SQL database (PostgreSQL) | Done, executed locally |
 | 5 | Statistical analysis | Done |
-| 6 | Machine learning | In progress |
-| 7 | Validation and robustness | Pending |
+| 6 | Machine learning | Done |
+| 7 | Validation and robustness | Done |
 | 8 | Power BI dashboard | Pending |
 | 9 | Business report | Pending |
 | 10 | Final repository audit | Pending |
@@ -78,14 +78,31 @@ All findings are descriptive associations; variable definitions are unconfirmed.
 - Customers with no or low balance have lower tagging rates (about 19-21%) than those with mid or high balances (about 31-32%).
 - Age, income band and city show almost no association with tagging; branch differences are weak (1 of 18 branches has an
   interval excluding the overall rate in each window).
-- Associations are clearly weaker in Data Validasi than in Data All.
+- Associations are clearly weaker in Data Validasi than in Data All (see Model performance).
 - Customers whose label changed between windows look similar, on the observed features, to those whose label did not change.
 - Statistical tests (Phase 5, Holm-adjusted, with effect sizes): card status, product count and (in Data All) balance tier are associated with the tag;
   age, income band, city and branch are not. Most associations are much weaker in Data Validasi. A linear logistic regression fits poorly
   (McFadden R2 about 0.06 in Data All, 0.004 in Data Validasi), because relationships are non-linear.
 
 ## Model performance
-In progress (Phase 6); validation on the shifted window follows in Phase 7.
+Primary model: decision tree (depth 4) on features without credit-card information, trained on Data All (Q1-Q4), decision threshold 0.25
+(chosen on out-of-fold training predictions under a stated, illustrative assumption). Data Validasi was not used for training or tuning.
+
+| | Internal test (Data All) | Data Validasi (shifted window Q2-Q5) |
+|---|---|---|
+| Tagging rate | 26.7% | 35.8% |
+| ROC-AUC | 0.775 | 0.570 |
+| Recall / precision at threshold 0.25 | 0.651 / 0.490 | 0.341 / 0.429 |
+| Calibration slope (ideal 1) | 1.06 | 0.18 |
+
+- The model ranks customers well on held-out Data All customers (AUC 0.775; logistic regression only 0.630) but **does not hold up on the shifted window**
+  (AUC 0.570, recall roughly halved, probabilities badly calibrated). All model types lose a similar amount.
+- The main cause is the **change of labels** between the two files (27% of customers change tag, unrelated to observed behaviour: a simulation with random label flips
+  reproduces the observed AUC), not a drift of the features the model uses.
+- The strongest signal in Data All is the number of products in the first quarter; features defined relative to the window start are fragile when the window shifts.
+
+Details: [`reports/ml_findings.md`](reports/ml_findings.md) and [`reports/validation_results.md`](reports/validation_results.md).
+The validation is a shifted-window evaluation of the **same customers**, not of unseen customers, and makes no claim about future credit default.
 
 ## Dashboard preview
 Pending (Phase 8).
@@ -100,11 +117,11 @@ requirements.txt
 check_env.py          verifies the Python environment
 check_db.py           verifies PostgreSQL connection and SQL vs CSV totals
 data/                 README.md only; raw / processed data are git-ignored
-notebooks/            01 audit, 02 cleaning and features, 03 EDA, 04 statistics (05-06 to come)
-src/                  preprocessing, feature_engineering, eda, stats_utils, db (modeling, evaluation to come)
+notebooks/            01 audit, 02 cleaning and features, 03 EDA, 04 statistics, 05 machine learning, 06 validation
+src/                  preprocessing, feature_engineering, eda, stats_utils, modeling, evaluation, validation, db
 sql/                  PostgreSQL scripts, schema documentation, sql/README.md
 figures/              EDA charts (aggregate only)
-reports/              data quality report, data dictionary, EDA findings, assumptions and limitations
+reports/              data quality report, data dictionary, EDA, statistical, ML and validation findings, model comparison, assumptions and limitations
 dashboard/            Power BI screenshots (to come)
 models/               saved models (git-ignored)
 ```
@@ -122,7 +139,7 @@ python check_env.py
 ## Running the project
 1. Place the confidential CSV files locally as `data/raw/finanku_data_all.csv` and
    `data/raw/finanku_data_validasi.csv` (they are never committed).
-2. Run the notebooks in `notebooks/` in numeric order (VS Code or Jupyter, kernel: `.venv`).
+2. Run the notebooks in `notebooks/` in numeric order (VS Code or Jupyter, kernel: `.venv`). Notebook 05 trains the models (a few minutes) and saves them locally in `models/` (git-ignored); notebook 06 reuses them.
 
 ## SQL database setup
 1. Install PostgreSQL and create a database: `CREATE DATABASE finanku;`
