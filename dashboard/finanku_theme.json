@@ -1,0 +1,21 @@
+{
+  "name": "FinanKu",
+  "dataColors": ["#2E5E8C", "#D97B29", "#6FA8DC", "#9DB8D2", "#B03A2E", "#7F8C8D", "#4B7F52", "#C9A227"],
+  "background": "#FFFFFF",
+  "foreground": "#252423",
+  "tableAccent": "#2E5E8C",
+  "good": "#4B7F52",
+  "neutral": "#C9A227",
+  "bad": "#B03A2E",
+  "maximum": "#2E5E8C",
+  "center": "#F2F2F2",
+  "minimum": "#D97B29",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#252423"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#252423"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#2E5E8C"}
+  },
+  "visualStyles": {
+    "*": {"*": {"title": [{"show": true, "fontSize": 12, "fontColor": {"solid": {"color": "#252423"}}}]}}
+  }
+}

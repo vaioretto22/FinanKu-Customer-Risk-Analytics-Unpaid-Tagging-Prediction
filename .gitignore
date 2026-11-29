@@ -18,6 +18,9 @@ data/processed/*
 models/*.joblib
 models/*.pkl
 *.pbix
+dashboard/data/
+~$*
+.pbi/
 
 # Python / Jupyter
 __pycache__/
