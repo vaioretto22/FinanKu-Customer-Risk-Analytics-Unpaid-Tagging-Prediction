@@ -1,0 +1,153 @@
+// =====================================================================================
+// finanku_measures.dax : ALL dashboard measures in one file (FinanKu Customer Risk Analytics)
+//
+// How to use (Power BI Desktop):
+//   1. Left sidebar -> "DAX query view" (the icon labelled DAX).
+//   2. Open a new query tab, paste this ENTIRE file, press Run: the last EVALUATE should return
+//      Customers = 7561, Tagging rate (Data All) = 0.2670, Tagging rate (Validasi) = 0.3583.
+//   3. Apply the definitions to the model with the "Update model" links that appear above the
+//      DEFINE / MEASURE lines (button names can differ slightly between Power BI versions).
+//
+// The measure table is called _Measures. Existing measures with the same name are overwritten, so visuals stay connected.
+// Fixed vs the earlier version: Customers, Tagging Rate - Data All and Tagging Rate - Validasi now use REMOVEFILTERS
+// ( dim_window ), otherwise they are blank when window_name is filtered (slicer or table row).
+// Never average a column of rates: always sum the counts, then divide.
+// =====================================================================================
+
+DEFINE
+    // ---------- 1. Customers and tagging (tables tagging_cube, dim_window) ----------
+    MEASURE _Measures[Customers] =
+        CALCULATE ( SUM ( tagging_cube[customers] ), REMOVEFILTERS ( dim_window ), dim_window[window_id] = 1 )
+    MEASURE _Measures[Customers (selected window)] = SUM ( tagging_cube[customers] )
+    MEASURE _Measures[Tagged] = SUM ( tagging_cube[tagged] )
+    MEASURE _Measures[Non-tagged] = [Customers (selected window)] - [Tagged]
+    MEASURE _Measures[Tagging Rate] = DIVIDE ( [Tagged], [Customers (selected window)] )
+    MEASURE _Measures[Tagging Rate - Data All] =
+        CALCULATE ( [Tagging Rate], REMOVEFILTERS ( dim_window ), dim_window[window_id] = 1 )
+    MEASURE _Measures[Tagging Rate - Validasi] =
+        CALCULATE ( [Tagging Rate], REMOVEFILTERS ( dim_window ), dim_window[window_id] = 2 )
+    MEASURE _Measures[Tagging Rate Change (pp)] =
+        ( [Tagging Rate - Validasi] - [Tagging Rate - Data All] ) * 100
+    MEASURE _Measures[Overall Tagging Rate] =
+        CALCULATE ( [Tagging Rate], ALL ( dim_city ), ALL ( dim_branch ), ALL ( dim_age_group ), ALL ( dim_income_group ) )
+    MEASURE _Measures[Lift vs Overall] = DIVIDE ( [Tagging Rate], [Overall Tagging Rate] )
+    MEASURE _Measures[% of Customers] =
+        DIVIDE ( [Customers (selected window)], CALCULATE ( [Customers (selected window)], ALLSELECTED () ) )
+    MEASURE _Measures[% of Tagged] =
+        DIVIDE ( [Tagged], CALCULATE ( [Tagged], ALLSELECTED () ) )
+
+    // ---------- 2. Uncertainty for small groups (Wilson 95% interval) ----------
+    MEASURE _Measures[Wilson Lower 95%] =
+        VAR n = [Customers (selected window)]
+        VAR p = DIVIDE ( [Tagged], n )
+        VAR z = 1.96
+        VAR d = 1 + z ^ 2 / n
+        VAR c = p + z ^ 2 / ( 2 * n )
+        VAR h = z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) )
+        RETURN DIVIDE ( c - h, d )
+    MEASURE _Measures[Wilson Upper 95%] =
+        VAR n = [Customers (selected window)]
+        VAR p = DIVIDE ( [Tagged], n )
+        VAR z = 1.96
+        VAR d = 1 + z ^ 2 / n
+        VAR c = p + z ^ 2 / ( 2 * n )
+        VAR h = z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) )
+        RETURN DIVIDE ( c + h, d )
+    MEASURE _Measures[Small Group Flag] =
+        IF ( [Customers (selected window)] < 100, "n < 100: interpret with caution", "" )
+
+    // ---------- 3. Branch ranking and concentration ----------
+    MEASURE _Measures[Branch Rate Rank] =
+        RANKX ( ALLSELECTED ( dim_branch[branch_code] ), [Tagging Rate], , DESC, DENSE )
+    MEASURE _Measures[Cumulative % of Customers] =
+        VAR cur = [Customers (selected window)]
+        VAR t = ADDCOLUMNS ( ALLSELECTED ( dim_branch[branch_code] ), "@c", [Customers (selected window)] )
+        RETURN DIVIDE ( SUMX ( FILTER ( t, [@c] >= cur ), [@c] ), SUMX ( t, [@c] ) )
+
+    // ---------- 4. Quarterly behaviour (table quarterly_behavior) ----------
+    MEASURE _Measures[Avg Balance] =
+        DIVIDE ( SUM ( quarterly_behavior[total_balance] ), SUM ( quarterly_behavior[customers] ) )
+    MEASURE _Measures[Zero-balance Rate] =
+        DIVIDE ( SUM ( quarterly_behavior[zero_balance_customers] ), SUM ( quarterly_behavior[customers] ) )
+    MEASURE _Measures[Avg Products] =
+        DIVIDE ( SUM ( quarterly_behavior[total_products] ), SUM ( quarterly_behavior[customers] ) )
+    MEASURE _Measures[Active-member Rate] =
+        DIVIDE ( SUM ( quarterly_behavior[active_customers] ), SUM ( quarterly_behavior[customers] ) )
+    MEASURE _Measures[Credit-card Rate] =
+        DIVIDE ( SUM ( quarterly_behavior[card_customers] ), SUM ( quarterly_behavior[customers] ) )
+
+    // ---------- 5. Window comparison (table window_comparison) ----------
+    MEASURE _Measures[Avg Balance Start] =
+        DIVIDE ( SUM ( window_comparison[balance_start_total] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Avg Balance End] =
+        DIVIDE ( SUM ( window_comparison[balance_end_total] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Avg Products Start] =
+        DIVIDE ( SUM ( window_comparison[products_start_total] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Avg Products End] =
+        DIVIDE ( SUM ( window_comparison[products_end_total] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Active Rate Start] =
+        DIVIDE ( SUM ( window_comparison[active_start_customers] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Active Rate End] =
+        DIVIDE ( SUM ( window_comparison[active_end_customers] ), SUM ( window_comparison[customers] ) )
+    MEASURE _Measures[Balance Decreased %] =
+        DIVIDE ( SUM ( window_comparison[balance_decreased_customers] ), SUM ( window_comparison[customers] ) )
+
+    // ---------- 6. Segments (table segment_tagging) ----------
+    MEASURE _Measures[Seg Customers] = SUM ( segment_tagging[customers] )
+    MEASURE _Measures[Seg Tagged] = SUM ( segment_tagging[tagged] )
+    MEASURE _Measures[Seg Tagging Rate] = DIVIDE ( [Seg Tagged], [Seg Customers] )
+
+    // ---------- 7. Label changes between windows (table label_transitions) ----------
+    MEASURE _Measures[Customers Changed] =
+        CALCULATE ( SUM ( label_transitions[customers] ), label_transitions[change_status] = "Changed" )
+    MEASURE _Measures[Share Changed] =
+        DIVIDE ( [Customers Changed], SUM ( label_transitions[customers] ) )
+
+    // ---------- 8. Model metrics (use a single-select slicer on ml_metrics_primary[dataset]) ----------
+    MEASURE _Measures[ROC-AUC] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "roc_auc" )
+    MEASURE _Measures[PR-AUC] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "pr_auc" )
+    MEASURE _Measures[Precision] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "precision" )
+    MEASURE _Measures[Recall] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "recall" )
+    MEASURE _Measures[F1 Score] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "f1" )
+    MEASURE _Measures[Specificity] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "specificity" )
+    MEASURE _Measures[Balanced Accuracy] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "balanced_accuracy" )
+    MEASURE _Measures[Brier Score] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "brier" )
+    MEASURE _Measures[Calibration Error (ECE)] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "ece" )
+    MEASURE _Measures[Prevalence] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "prevalence" )
+    MEASURE _Measures[Decision Threshold] =
+        CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "threshold" )
+    MEASURE _Measures[Precision Lift] = DIVIDE ( [Precision], [Prevalence] )
+
+    // ---------- 9. Model comparison, confusion matrix and calibration ----------
+    MEASURE _Measures[AUC (model comparison)] = AVERAGE ( model_comparison[roc_auc] )
+    MEASURE _Measures[PR-AUC (model comparison)] = AVERAGE ( model_comparison[pr_auc] )
+    MEASURE _Measures[Confusion Customers] = SUM ( ml_confusion[customers] )
+    MEASURE _Measures[Confusion Row %] =
+        DIVIDE (
+            [Confusion Customers],
+            CALCULATE ( [Confusion Customers], ALLEXCEPT ( ml_confusion, ml_confusion[dataset], ml_confusion[actual] ) )
+        )
+    MEASURE _Measures[Mean Predicted] = AVERAGE ( ml_calibration_bins[mean_predicted] )
+    MEASURE _Measures[Observed Rate] = AVERAGE ( ml_calibration_bins[observed_rate] )
+
+    // ---------- 10. Footer text ----------
+    MEASURE _Measures[Page Footer] =
+        "Data: MySkill case-study dataset (aggregated). Unpaid Tagging definition not provided; results are associations, not causes."
+
+// Sanity check: expected Customers = 7561, Data All = 0.2670, Validasi = 0.3583
+EVALUATE
+ROW (
+    "Customers", [Customers],
+    "Tagging rate (Data All)", [Tagging Rate - Data All],
+    "Tagging rate (Validasi)", [Tagging Rate - Validasi]
+)

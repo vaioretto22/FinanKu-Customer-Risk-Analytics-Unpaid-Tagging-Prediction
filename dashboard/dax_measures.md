@@ -9,8 +9,10 @@ Terms: *tagged* = Unpaid Tagging 1 (definition not provided; not interpreted as 
 ## 1. Customers and tagging (tables `tagging_cube`, `dim_window`)
 ```dax
 Customers =
-CALCULATE ( SUM ( tagging_cube[customers] ), dim_window[window_id] = 1 )
+CALCULATE ( SUM ( tagging_cube[customers] ), REMOVEFILTERS ( dim_window ), dim_window[window_id] = 1 )
 -- The same 7,561 customers appear in both windows, so customers are always counted once (window 1).
+-- REMOVEFILTERS clears every filter on dim_window (including window_name from a slicer or a table row);
+-- without it the measure is blank for the Data Validasi row.
 
 Customers (selected window) = SUM ( tagging_cube[customers] )
 
@@ -20,9 +22,9 @@ Non-tagged = [Customers (selected window)] - [Tagged]
 
 Tagging Rate = DIVIDE ( [Tagged], [Customers (selected window)] )
 
-Tagging Rate - Data All = CALCULATE ( [Tagging Rate], dim_window[window_id] = 1 )
+Tagging Rate - Data All = CALCULATE ( [Tagging Rate], REMOVEFILTERS ( dim_window ), dim_window[window_id] = 1 )
 
-Tagging Rate - Validasi = CALCULATE ( [Tagging Rate], dim_window[window_id] = 2 )
+Tagging Rate - Validasi = CALCULATE ( [Tagging Rate], REMOVEFILTERS ( dim_window ), dim_window[window_id] = 2 )
 
 Tagging Rate Change (pp) = ( [Tagging Rate - Validasi] - [Tagging Rate - Data All] ) * 100
 
