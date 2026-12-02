@@ -1,6 +1,6 @@
 # Dashboard (Power BI)
 
-Status: build materials ready (Phase 8); the report itself is built in Power BI Desktop from the files below.
+Status: complete. The six-page dashboard was built in Power BI Desktop from the aggregated tables exported by `scripts/export_dashboard_data.py`; screenshots are in `screenshots/`.
 
 ## Contents
 | File | Purpose |
@@ -8,7 +8,7 @@ Status: build materials ready (Phase 8); the report itself is built in Power BI 
 | [`POWERBI_BUILD_GUIDE.md`](POWERBI_BUILD_GUIDE.md) | Step-by-step guide: data load (Power Query), data model, six pages, interactions, quality checks |
 | [`dax_measures.md`](dax_measures.md) | All DAX measures used by the report |
 | [`finanku_theme.json`](finanku_theme.json) | Power BI theme (colours consistent with the project figures) |
-| `screenshots/` | Screenshots of the finished dashboard pages |
+| `screenshots/` | `page1_executive_overview.png`, `page2_demographics.png`, `page3_customer_behavior.png`, `page4_branch_performance.png`, `page5_ml_performance.png`, `page6_validation_monitoring.png` |
 | `data/` | Aggregated CSV tables for Power BI (generated locally, git-ignored) |
 
 ## Data preparation

@@ -57,8 +57,13 @@ DEFINE
         IF ( [Customers (selected window)] < 100, "n < 100: interpret with caution", "" )
 
     // ---------- 3. Branch ranking and concentration ----------
+    // Rank is shown only on branch rows (blank on city and total rows). In a matrix grouped by city it ranks within the city;
+    // in a flat list of branches it ranks across all branches in the slicer selection.
     MEASURE _Measures[Branch Rate Rank] =
-        RANKX ( ALLSELECTED ( dim_branch[branch_code] ), [Tagging Rate], , DESC, DENSE )
+        IF (
+            ISINSCOPE ( dim_branch[branch_code] ),
+            RANKX ( ALLSELECTED ( dim_branch[branch_code] ), [Tagging Rate], , DESC, DENSE )
+        )
     MEASURE _Measures[Cumulative % of Customers] =
         VAR cur = [Customers (selected window)]
         VAR t = ADDCOLUMNS ( ALLSELECTED ( dim_branch[branch_code] ), "@c", [Customers (selected window)] )
@@ -103,7 +108,7 @@ DEFINE
     MEASURE _Measures[Share Changed] =
         DIVIDE ( [Customers Changed], SUM ( label_transitions[customers] ) )
 
-    // ---------- 8. Model metrics (use a single-select slicer on ml_metrics_primary[dataset]) ----------
+    // ---------- 8. Model metrics (use a single-select slicer on dim_dataset[dataset]) ----------
     MEASURE _Measures[ROC-AUC] =
         CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "roc_auc" )
     MEASURE _Measures[PR-AUC] =
@@ -132,10 +137,12 @@ DEFINE
     MEASURE _Measures[AUC (model comparison)] = AVERAGE ( model_comparison[roc_auc] )
     MEASURE _Measures[PR-AUC (model comparison)] = AVERAGE ( model_comparison[pr_auc] )
     MEASURE _Measures[Confusion Customers] = SUM ( ml_confusion[customers] )
+    // Row % = share within the actual class, for the selected dataset. Only the "predicted" filter is removed;
+    // ALLEXCEPT would also remove the dataset filter that arrives through dim_dataset.
     MEASURE _Measures[Confusion Row %] =
         DIVIDE (
             [Confusion Customers],
-            CALCULATE ( [Confusion Customers], ALLEXCEPT ( ml_confusion, ml_confusion[dataset], ml_confusion[actual] ) )
+            CALCULATE ( [Confusion Customers], REMOVEFILTERS ( ml_confusion[predicted] ) )
         )
     MEASURE _Measures[Mean Predicted] = AVERAGE ( ml_calibration_bins[mean_predicted] )
     MEASURE _Measures[Observed Rate] = AVERAGE ( ml_calibration_bins[observed_rate] )

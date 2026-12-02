@@ -13,7 +13,7 @@ From the project root, with `.venv` active:
 python scripts/export_dashboard_data.py
 python scripts/export_dashboard_data.py --check-sql      :: optional, needs PostgreSQL running and .env filled in
 ```
-The script prints a reconciliation line (7,561 customers; 2,019 / 2,709 tagged; 2,042 label changes) and writes 18 CSV files to `dashboard/data/` (git-ignored).
+The script prints a reconciliation line (7,561 customers; 2,019 / 2,709 tagged; 2,042 label changes) and writes 19 CSV files to `dashboard/data/` (git-ignored).
 
 | File | Grain | Used on |
 |---|---|---|
@@ -26,7 +26,7 @@ The script prints a reconciliation line (7,561 customers; 2,019 / 2,709 tagged; 
 | `ml_confusion`, `ml_threshold_sweep`, `ml_calibration_bins`, `ml_feature_importance` | primary-model diagnostics | Pages 5, 6 |
 | `model_comparison` | model x feature set x split | Pages 5, 6 |
 | `drift_psi` | feature drift (PSI) | Page 6 |
-| `dim_window`, `dim_city`, `dim_branch`, `dim_age_group`, `dim_income_group`, `dim_quarter` | dimensions | slicers and axes |
+| `dim_window`, `dim_city`, `dim_branch`, `dim_age_group`, `dim_income_group`, `dim_quarter`, `dim_dataset` | dimensions | slicers and axes |
 
 ## 2. Load the data (Power Query)
 1. **Home -> Transform data** to open Power Query. **Home -> Manage parameters -> New parameter**: name `DataFolder`, type Text, value = the full path to `dashboard/data` (for example `D:\...\FinanKu...\dashboard\data`).
@@ -67,9 +67,10 @@ Create these relationships (all **Many-to-one**, single direction, from the dime
 | `dim_age_group[age_group]` | `tagging_cube[age_group]`, `quarterly_behavior[age_group]` |
 | `dim_income_group[income_group]` | `tagging_cube[income_group]`, `quarterly_behavior[income_group]` |
 | `dim_quarter[quarter_label]` | `quarterly_behavior[quarter_label]` |
+| `dim_dataset[dataset]` | `ml_metrics_primary[dataset]`, `ml_confusion[dataset]`, `ml_threshold_sweep[dataset]`, `ml_calibration_bins[dataset]` |
 
 - Do **not** relate `dim_city` directly to `tagging_cube` (city filters it through `dim_branch`); hide `tagging_cube[city]`.
-- `label_transitions`, `ml_*`, `model_comparison`, `drift_psi` stay unrelated (standalone).
+- `label_transitions`, `model_comparison`, `drift_psi`, `ml_feature_importance` stay unrelated (standalone). The other `ml_*` tables are filtered through `dim_dataset`: **one dataset slicer must come from `dim_dataset[dataset]`**, otherwise the confusion matrix and the threshold chart add up all three datasets.
 - Age and income labels start with a number (`1) <=30`), so alphabetical sorting is already in the right order. Sort `ml_calibration_bins[bin]` and `dim_quarter[quarter_label]` ascending; if needed use **Sort by column** with `quarter_order`.
 - Hide key and helper columns from Report view (right-click -> Hide in report view).
 
@@ -136,7 +137,7 @@ Add a subtitle: *Q5 exists only in the Data Validasi file; the Q4 to Q5 step sho
 Right-click a branch -> **Drill through -> Branch detail** (see page 7).
 
 ### Page 5: Machine learning performance
-Slicers: `ml_metrics_primary[dataset]` (single select, default "Internal test (Data All)") and `model_comparison[feature_set]` (single select, default `no_card`).
+Slicers: `dim_dataset[dataset]` (single select, default "Internal test (Data All)") and `model_comparison[feature_set]` (single select, default `no_card`).
 | Visual | Fields |
 |---|---|
 | Cards (6) | `ROC-AUC`, `PR-AUC`, `Precision`, `Recall`, `F1 Score`, `Decision Threshold` |
@@ -201,3 +202,4 @@ Optional cross-check: `python scripts/export_dashboard_data.py --check-sql` comp
 | Blank visuals after filtering | Check relationship directions and that slicers are not set to a window/dataset with no rows |
 | `RANKX` or cumulative measure shows odd values | Check the visual has `branch_code` on the axis and the window slicer set to a single window |
 | Dataset slicer shows several datasets and metrics add up | Make it single-select |
+| Confusion matrix total is 10,587 instead of 1,513 / 7,561 | The slicer is not connected to `ml_confusion` / `ml_threshold_sweep`: use `dim_dataset[dataset]` and the relationships in section 3 |

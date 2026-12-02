@@ -162,6 +162,7 @@ def main(check_sql: bool) -> None:
         cb = d.groupby("bin").agg(mean_predicted=("p", "mean"), observed_rate=("y", "mean"), customers=("y", "size")).reset_index()
         cb.insert(0, "dataset", name); calib.append(cb)
     save(pd.DataFrame(metrics), "ml_metrics_primary", written)
+    save(pd.DataFrame({"dataset": list(sets.keys())}), "dim_dataset", written)     # shared slicer table for all ml_* tables
     save(pd.DataFrame(conf), "ml_confusion", written)
     save(pd.concat(sweeps, ignore_index=True), "ml_threshold_sweep", written)
     save(pd.concat(calib, ignore_index=True), "ml_calibration_bins", written)

@@ -68,7 +68,11 @@ Small Group Flag = IF ( [Customers (selected window)] < 100, "n < 100: interpret
 ## 3. Branch ranking
 ```dax
 Branch Rate Rank =
-RANKX ( ALLSELECTED ( dim_branch[branch_code] ), [Tagging Rate], , DESC, DENSE )
+IF (
+    ISINSCOPE ( dim_branch[branch_code] ),
+    RANKX ( ALLSELECTED ( dim_branch[branch_code] ), [Tagging Rate], , DESC, DENSE )
+)
+-- blank on city and total rows; in a matrix grouped by city it ranks within the city
 
 Cumulative % of Customers =
 VAR cur = [Customers (selected window)]
@@ -116,7 +120,7 @@ Share Changed = DIVIDE ( [Customers Changed], SUM ( label_transitions[customers]
 ```
 
 ## 8. Model metrics (tables `ml_metrics_primary`, `model_comparison`, standalone)
-Use a single-select slicer on `ml_metrics_primary[dataset]` (do not leave several datasets selected).
+Use a single-select slicer on `dim_dataset[dataset]` (do not leave several datasets selected).
 ```dax
 ROC-AUC     = CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "roc_auc" )
 PR-AUC      = CALCULATE ( AVERAGE ( ml_metrics_primary[value] ), ml_metrics_primary[metric] = "pr_auc" )
@@ -138,7 +142,8 @@ PR-AUC (model comparison) = AVERAGE ( model_comparison[pr_auc] )
 
 -- confusion matrix and calibration
 Confusion Customers = SUM ( ml_confusion[customers] )
-Confusion Row % = DIVIDE ( [Confusion Customers], CALCULATE ( [Confusion Customers], ALLEXCEPT ( ml_confusion, ml_confusion[dataset], ml_confusion[actual] ) ) )
+Confusion Row % = DIVIDE ( [Confusion Customers], CALCULATE ( [Confusion Customers], REMOVEFILTERS ( ml_confusion[predicted] ) ) )
+-- removes only the "predicted" filter; ALLEXCEPT would also drop the dataset filter that arrives through dim_dataset
 Mean Predicted = AVERAGE ( ml_calibration_bins[mean_predicted] )
 Observed Rate  = AVERAGE ( ml_calibration_bins[observed_rate] )
 ```

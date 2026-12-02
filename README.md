@@ -4,7 +4,7 @@ End-to-end banking analytics portfolio project: data audit, feature engineering,
 SQL (PostgreSQL), statistical analysis, machine learning classification, shifted-window validation,
 Power BI dashboard and business report.
 
-> **Status: Phase 7 complete, Phase 8 next.**
+> **Status: Phase 8 complete, Phase 9 (business report) next.**
 > SQL scripts were executed locally and validated on 2026-11-28 (see [`sql/README.md`](sql/README.md)).
 
 ## Project status
@@ -18,7 +18,7 @@ Power BI dashboard and business report.
 | 5 | Statistical analysis | Done |
 | 6 | Machine learning | Done |
 | 7 | Validation and robustness | Done |
-| 8 | Power BI dashboard | Pending |
+| 8 | Power BI dashboard | Done |
 | 9 | Business report | Pending |
 | 10 | Final repository audit | Pending |
 
@@ -105,7 +105,18 @@ Details: [`reports/ml_findings.md`](reports/ml_findings.md) and [`reports/valida
 The validation is a shifted-window evaluation of the **same customers**, not of unseen customers, and makes no claim about future credit default.
 
 ## Dashboard preview
-Pending (Phase 8).
+Six-page Power BI dashboard built only from **aggregated tables** (no customer identifiers, no customer-level predictions). Build materials: [`dashboard/`](dashboard/).
+
+| Page | Preview |
+|---|---|
+| 1. Executive overview | ![Executive overview](dashboard/screenshots/page1_executive_overview.png) |
+| 2. Customer demographics | ![Customer demographics](dashboard/screenshots/page2_demographics.png) |
+| 3. Customer behavior | ![Customer behavior](dashboard/screenshots/page3_customer_behavior.png) |
+| 4. Branch performance | ![Branch performance](dashboard/screenshots/page4_branch_performance.png) |
+| 5. Machine learning performance | ![Machine learning performance](dashboard/screenshots/page5_ml_performance.png) |
+| 6. Validation and model monitoring | ![Validation and model monitoring](dashboard/screenshots/page6_validation_monitoring.png) |
+
+The `.pbix` file is not committed (a `.pbix` embeds the loaded data); screenshots are published instead. Footer on every page: *Data: MySkill case-study dataset (aggregated). Unpaid Tagging definition not provided; results are associations, not causes.*
 
 ## Repository structure
 ```
@@ -120,9 +131,10 @@ data/                 README.md only; raw / processed data are git-ignored
 notebooks/            01 audit, 02 cleaning and features, 03 EDA, 04 statistics, 05 machine learning, 06 validation
 src/                  preprocessing, feature_engineering, eda, stats_utils, modeling, evaluation, validation, db
 sql/                  PostgreSQL scripts, schema documentation, sql/README.md
+scripts/              export_dashboard_data.py (aggregated tables for Power BI)
 figures/              EDA charts (aggregate only)
 reports/              data quality report, data dictionary, EDA, statistical, ML and validation findings, model comparison, assumptions and limitations
-dashboard/            Power BI screenshots (to come)
+dashboard/            Power BI build guide, DAX measures, theme, screenshots (aggregated data only)
 models/               saved models (git-ignored)
 ```
 
@@ -149,6 +161,14 @@ python check_env.py
 4. Verify with `python check_db.py`.
 
 Details, expected results and the local execution log: [`sql/README.md`](sql/README.md).
+
+## Dashboard data (Power BI)
+```bash
+python scripts/export_dashboard_data.py            # aggregated tables to dashboard/data/ (git-ignored)
+python scripts/export_dashboard_data.py --check-sql  # optional: compare totals with the PostgreSQL views
+```
+The script reconciles the exported tables with the source files and asserts that no customer identifier or customer-level prediction is exported.
+Step-by-step build instructions: [`dashboard/POWERBI_BUILD_GUIDE.md`](dashboard/POWERBI_BUILD_GUIDE.md).
 
 ## Acknowledgements and disclaimer
 Dataset and case context: MySkill, course *Data Analysis*, project *Prediction Model* (May 9, 2024).
