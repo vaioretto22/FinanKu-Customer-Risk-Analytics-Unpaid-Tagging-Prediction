@@ -137,7 +137,7 @@ def logit_design(F: pd.DataFrame, cuts, include_card: bool = False) -> pd.DataFr
     Product count and balance are categorical because their relationship with the tag is not linear."""
     X = pd.DataFrame(index=F.index)
     X["age_per_10y"] = F["age"] / 10
-    X["income_per_10M"] = F["income_measure"] / 1e7        # unit unconfirmed
+    X["income_per_10M"] = F["income_measure"] / 1e7        # per Rp 10 million (Indonesian Rupiah)
     X["income_is_zero"] = F["income_is_zero"]
     tier = pd.Series(balance_tier(F, cuts), index=F.index).astype(str)
     for level in ["Low", "Mid", "High"]:

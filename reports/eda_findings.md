@@ -3,13 +3,13 @@
 Terms: *tagged* = Unpaid Tagging 1, *non-tagged* = 0. The indicator has no official definition and is
 not interpreted as default. All results are **associations**, not causes. Group sizes are in the notebook
 tables and charts; Data All uses the Q1-Q4 label, Data Validasi the Q2-Q5 label.
-Figures are in `figures/`.
+Monetary values are in Indonesian Rupiah (IDR); "M" means million Rupiah. Figures are in `figures/`.
 
 ## 1. Observed facts
 **Customer profile**
 - 7,561 customers: Surabaya 3,767 (49.8%), Bandung 1,898 (25.1%), Jakarta 1,896 (25.1%).
-- 18 branches with 196-977 customers each; age 22-70 (median 45); income measure median 23M
-  (unit unconfirmed), 251 customers (3.3%) with zero income.
+- 18 branches with 196-977 customers each; age 22-70 (median 45); income median Rp 23 million
+  (annual or monthly basis not stated), 251 customers (3.3%) with zero income.
 
 **Tagging rate**
 - Data All: 2,019 of 7,561 tagged (26.70%). Data Validasi: 2,709 (35.83%).
@@ -20,7 +20,7 @@ Figures are in `figures/`.
   With 18 branches, about one such result is expected by chance, so branch differences are weak evidence.
 
 **Quarterly behaviour (Q1 to Q5)**
-- Mean balance is almost flat Q1-Q4 (53.17M to 53.34M) and then 58.49M in Q5.
+- Mean balance is almost flat Q1-Q4 (Rp 53.17 million to Rp 53.34 million) and then Rp 58.49 million in Q5.
 - Zero-balance customers fall 34.8% -> 26.4% -> 20.5% -> 15.4% (Q1-Q4) and stay 15.4% in Q5.
 - Mean products rise every quarter (1.52, 1.60, 1.69, 1.78, 1.92); no customer ever loses a product.
 - Active-member rate rises Q1-Q4 (50.4% -> 58.1%), then drops to 45.9% in Q5.
@@ -56,14 +56,14 @@ Seven segments from card status, product count and whether the customer has any 
   contrast comes from the card-status group, which needs the data owner's explanation before it is used operationally.
 
 ## 4. Cautions and open questions
-1. **Possible leakage or definitional link between card status and the tag.** A perfect 100% tag rate in a group
+1. **Possible leakage or definitional link between card status and the tag.** A perfect 100% tagging rate in a group
    of 611 customers is unusual. It may mean the card variable is affected by the tagging process itself
    (e.g. cards issued or changed after tagging), or that the data was generated with that rule. Do not treat
    it as a behavioural driver until the data owner explains it. In Phase 6 we will evaluate models with and without
    card-based features.
 2. The two label sets differ for 2,042 customers, so the tag is not a stable customer attribute across windows.
 3. Q5 differs from Q1-Q4 in balance and activity levels; the cause (real behaviour vs data construction) is unknown.
-4. Income/balance units, activity definition and calendar meaning of the quarters are unconfirmed.
+4. Whether income is an annual or a monthly average, the ActiveMember definition and the calendar meaning of the quarters are unconfirmed.
 5. Small groups (4+ products, branches) have wide intervals; do not over-read them.
 
 ## 5. Sensitivity checks added after review

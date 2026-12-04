@@ -70,6 +70,7 @@ DEFINE
         RETURN DIVIDE ( SUMX ( FILTER ( t, [@c] >= cur ), [@c] ), SUMX ( t, [@c] ) )
 
     // ---------- 4. Quarterly behaviour (table quarterly_behavior) ----------
+    // Values are in Indonesian Rupiah (IDR).
     MEASURE _Measures[Avg Balance] =
         DIVIDE ( SUM ( quarterly_behavior[total_balance] ), SUM ( quarterly_behavior[customers] ) )
     MEASURE _Measures[Zero-balance Rate] =
@@ -82,8 +83,10 @@ DEFINE
         DIVIDE ( SUM ( quarterly_behavior[card_customers] ), SUM ( quarterly_behavior[customers] ) )
 
     // ---------- 5. Window comparison (table window_comparison) ----------
+    // Values are in Indonesian Rupiah (IDR).
     MEASURE _Measures[Avg Balance Start] =
         DIVIDE ( SUM ( window_comparison[balance_start_total] ), SUM ( window_comparison[customers] ) )
+    // Values are in Indonesian Rupiah (IDR).
     MEASURE _Measures[Avg Balance End] =
         DIVIDE ( SUM ( window_comparison[balance_end_total] ), SUM ( window_comparison[customers] ) )
     MEASURE _Measures[Avg Products Start] =

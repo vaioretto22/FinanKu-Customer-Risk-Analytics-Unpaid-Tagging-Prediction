@@ -1,6 +1,6 @@
 # Statistical Findings (Phase 5)
 
-Terms: *tagged* = Unpaid Tagging 1, *non-tagged* = 0 (definition unconfirmed, not interpreted as default).
+Terms: *tagged* = Unpaid Tagging 1, *non-tagged* = 0 (definition unconfirmed, not interpreted as default). Monetary values are in Indonesian Rupiah (IDR).
 All results are **associations in observational data**, not causal effects. p-values are Holm-adjusted where many tests
 are run, and effect sizes and confidence intervals are reported alongside. Data All uses the Q1-Q4 label, Data Validasi the Q2-Q5 label.
 Notebook: `notebooks/04_statistical_analysis.ipynb`; figures `11a`, `11b`, `12` in `figures/`.
@@ -60,7 +60,7 @@ Selected odds ratios (95% CI), M2 card holders only, holding other variables fix
 | 4+ vs 1 products | 3.45 (2.46 to 4.83) | 1.08 (0.86 to 1.35) |
 | Each additional active quarter | 0.74 (0.70 to 0.80) | 0.98 (0.93 to 1.04) |
 | Age (per 10 years) | 1.03 (0.99 to 1.08) | 1.00 (0.96 to 1.04) |
-| Income measure (per 10M, unit unconfirmed) | 1.05 (0.99 to 1.11) | 1.03 (0.98 to 1.08) |
+| Income (per Rp 10 million) | 1.05 (0.99 to 1.11) | 1.03 (0.98 to 1.08) |
 | City (Jakarta vs Surabaya) | 0.91 (0.78 to 1.05) | 0.95 (0.84 to 1.07) |
 
 In M3 (Data Validasi) having a card at window start has an odds ratio of 0.26 (0.22 to 0.31) versus no card, consistent with the 3.9 odds ratio above.

@@ -96,7 +96,7 @@ def savefig(fig, name: str, fig_dir: str | Path = "../figures") -> None:
 
 
 def plot_rate_bars(ax, table: pd.DataFrame, overall: float, color: str, title: str,
-                   xlabel: str = "", rotate: int = 0, annotate_n: bool = True) -> None:
+                   xlabel: str = "", rotate: int = 0, annotate_n: bool = True, ymax: float | None = None) -> None:
     """Bar chart of tagging rate with 95% CI whiskers, group size labels and overall-rate line."""
     x = np.arange(len(table))
     yerr = np.vstack([table["rate"] - table["ci_low"], table["ci_high"] - table["rate"]])
@@ -106,7 +106,7 @@ def plot_rate_bars(ax, table: pd.DataFrame, overall: float, color: str, title: s
     ax.set_xticks(x)
     ax.set_xticklabels([str(i) for i in table.index], rotation=rotate,
                        ha="right" if rotate else "center", fontsize=8)
-    ax.set_ylim(0, min(1.05, max(0.5, float(table["ci_high"].max()) + 0.08)))
+    ax.set_ylim(0, ymax if ymax is not None else min(1.05, max(0.5, float(table["ci_high"].max()) + 0.08)))
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     ax.set_title(title, fontsize=10, fontweight="bold")
     ax.set_xlabel(xlabel, fontsize=9)
@@ -122,8 +122,10 @@ def rate_panel(tab_all: pd.DataFrame, tab_val: pd.DataFrame, overall_all: float,
                title: str, xlabel: str, name: str, rotate: int = 0, fig_dir="../figures", figsize=(11, 3.8)):
     """Side-by-side tagging-rate bars for Data All (Q1-Q4) and Data Validasi (Q2-Q5)."""
     fig, axes = plt.subplots(1, 2, figsize=figsize, sharey=True)
-    plot_rate_bars(axes[0], tab_all, overall_all, PALETTE["All"], "Data All (Q1-Q4)", xlabel, rotate)
-    plot_rate_bars(axes[1], tab_val, overall_val, PALETTE["Validasi"], "Data Validasi (Q2-Q5)", xlabel, rotate)
+    # one common y-limit for both panels: the larger of the two, otherwise the last panel drawn would clip the other one
+    ymax = min(1.05, max(0.5, float(max(tab_all["ci_high"].max(), tab_val["ci_high"].max())) + 0.08))
+    plot_rate_bars(axes[0], tab_all, overall_all, PALETTE["All"], "Data All (Q1-Q4)", xlabel, rotate, ymax=ymax)
+    plot_rate_bars(axes[1], tab_val, overall_val, PALETTE["Validasi"], "Data Validasi (Q2-Q5)", xlabel, rotate, ymax=ymax)
     axes[0].set_ylabel("Tagging rate (dashed = overall)")
     fig.suptitle(title, fontsize=12, fontweight="bold", y=1.03)
     fig.tight_layout()

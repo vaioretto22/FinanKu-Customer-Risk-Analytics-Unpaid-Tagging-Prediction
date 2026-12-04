@@ -60,7 +60,7 @@ ROC-AUC of the same model (hold-out customers; all customers in brackets):
 
 - **Label change** costs about 0.17 AUC (0.775 to 0.600). If the Validasi labels were the Data All labels flipped **at random** at the observed rates, the simulated AUC would be 0.596 (95% range 0.584 to 0.609); the observed value is 0.597. The label change therefore explains the loss completely, and is consistent with changes that are unrelated to observed behaviour.
 - **Shifted features** cost a further 0.03 to 0.06 AUC (0.775 to 0.714; 0.600 to 0.570).
-- **The signal is tied to the Q1 product count, not to the start of the window.** In Data Validasi, tag rates by Q1 product group are 39.3% (1 product), 28.9% (2) and 65.1% (3+), while by Q2 group they are 39.1%, 30.1% and 48.2%. Customers who had 2 products in Q1 and 3+ in Q2 (n = 261) are tagged at 28.0%, like other 2-product customers, not like the 3+ group (65.1%).
+- **The signal is tied to the Q1 product count, not to the start of the window.** In Data Validasi, tagging rates by Q1 product group are 39.3% (1 product), 28.9% (2) and 65.1% (3+), while by Q2 group they are 39.1%, 30.1% and 48.2%. Customers who had 2 products in Q1 and 3+ in Q2 (n = 261) are tagged at 28.0%, like other 2-product customers, not like the 3+ group (65.1%).
   A window-relative feature (products at the start of the window) therefore mixes two kinds of customers in Data Validasi.
 
 ## 5. Feature drift (same customers, Q1-Q4 vs Q2-Q5)

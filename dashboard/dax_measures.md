@@ -2,7 +2,7 @@
 
 Create a measure table (**Home -> Enter data**, name it `_Measures`, load an empty table, then **New measure**) and paste each measure below.
 Table and column names match the CSV files exported by `scripts/export_dashboard_data.py`.
-Terms: *tagged* = Unpaid Tagging 1 (definition not provided; not interpreted as default).
+Terms: *tagged* = Unpaid Tagging 1 (definition not provided; not interpreted as default). Monetary values are in Indonesian Rupiah (IDR).
 
 **Rule: never average a column of rates.** Always sum the counts, then divide (`DIVIDE` returns blank instead of an error when the denominator is 0).
 
@@ -84,7 +84,7 @@ RETURN DIVIDE ( SUMX ( FILTER ( t, [@c] >= cur ), [@c] ), SUMX ( t, [@c] ) )
 ## 4. Quarterly behaviour (table `quarterly_behavior`, related to `dim_quarter`, `dim_city`, `dim_age_group`, `dim_income_group`)
 ```dax
 Avg Balance = DIVIDE ( SUM ( quarterly_behavior[total_balance] ), SUM ( quarterly_behavior[customers] ) )
--- currency/unit unconfirmed
+-- values are in Indonesian Rupiah (IDR)
 
 Zero-balance Rate = DIVIDE ( SUM ( quarterly_behavior[zero_balance_customers] ), SUM ( quarterly_behavior[customers] ) )
 
@@ -154,4 +154,4 @@ Page Footer = "Data: MySkill case-study dataset (aggregated). Unpaid Tagging def
 ```
 
 ## Format strings
-Percent measures: **Modeling -> Format -> Percentage, 1 decimal**. Metric measures (AUC, precision, recall, F1): **Decimal, 3 places**. Counts: **Whole number with thousands separator**.
+Percent measures: **Modeling -> Format -> Percentage, 1 decimal**. Metric measures (AUC, precision, recall, F1): **Decimal, 3 places**. Counts: **Whole number with thousands separator**. Money measures (Avg Balance, Avg Balance Start/End): Indonesian Rupiah, for example the custom format `"Rp "#,0` or, in millions, `"Rp "0.00,," M"`.

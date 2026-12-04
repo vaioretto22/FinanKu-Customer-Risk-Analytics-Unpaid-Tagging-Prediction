@@ -18,13 +18,13 @@
 `dim_branch` -> `dim_customer` -> `fact_customer_quarterly` (customer x quarter, Q1-Q5)
 and `fact_unpaid_tagging` (customer x observation window) with `dim_observation_window`.
 Both target labels are stored, because they differ between the two observation windows.
+Monetary columns (`balance`, `income_measure`) are in Indonesian Rupiah (IDR); `M` in income band labels means million Rupiah.
 Full details: `schema_documentation.md`.
 
 ## Requirements
 - PostgreSQL (written for 16, run locally on 19) and the `psql` command-line client
 - The two CSV files placed locally in `data/raw/` as `finanku_data_all.csv` and `finanku_data_validasi.csv`
-  (the data is not included in this repository; source: MySkill, course *Data Analysis*, project *Prediction Model*, May 9, 2024,
-  see `data/README.md`)
+  (the data is not included in this repository)
 
 ## How to run
 1. Create the database:

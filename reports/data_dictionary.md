@@ -4,6 +4,19 @@ Source: MySkill, course *Data Analysis*, project *Prediction Model* (May 9, 2024
 Definitions below are **unconfirmed** working assumptions unless stated.
 Data All uses Q1-Q4; Data Validasi uses Q2-Q5.
 
+**Currency and units.** All monetary values (income and balances) are in **Indonesian Rupiah (IDR)**; "M" in band labels and figures means million Rupiah. The label *Avg. Annual Income/Month* does not state whether income is an annual or a monthly average, so income is analysed through bands and ranks.
+
+## Terminology
+| Term | Meaning in this project |
+|---|---|
+| **Unpaid Tagging** | Name of the binary indicator in the data (column `unpaid_tagging`). No official definition was provided, so it is **not** interpreted as default, delinquency or any other credit event. |
+| **tag** | Short form for a customer's Unpaid Tagging value in one observation window. |
+| **tagged / non-tagged** | Customers with Unpaid Tagging = 1 / = 0. |
+| **tagging rate** | Share of customers that are tagged, in a group or a window. |
+| **label** | The tag when it is used as the target of a model or compared between the two files (for example "label change"). |
+| **Data All / Data Validasi** | The two files: Q1-Q4 (development window) and Q2-Q5 (shifted window). |
+| **Rp, M** | Indonesian Rupiah; "M" in band labels and figures means million Rupiah (for example `<=18M` = up to Rp 18 million). |
+
 ## 1. Raw columns (standardized names)
 | Raw column | Standardized | Type | Notes |
 |---|---|---|---|
@@ -11,8 +24,8 @@ Data All uses Q1-Q4; Data Validasi uses Q2-Q5.
 | Branch Code | branch_code | categorical (string) | 18 values; each branch belongs to one city |
 | City | city | categorical | Surabaya, Bandung, Jakarta |
 | Age | age | numeric | 22-70 |
-| Avg. Annual Income/Month | income_measure | numeric | Label ambiguous; unit/currency unconfirmed; 251 zeros |
-| Balance Qn | balance_qn | numeric | Currency unconfirmed; non-negative |
+| Avg. Annual Income/Month | income_measure | numeric | Indonesian Rupiah (IDR); label does not say if annual or monthly average; 251 zeros |
+| Balance Qn | balance_qn | numeric | Indonesian Rupiah (IDR); non-negative |
 | NumOfProducts Qn | num_products_qn | integer | 1-5 in Q1-Q4; up to 7 in Q5 |
 | HasCrCard Qn | has_credit_card_qn | binary | Identical Q1-Q3; all 1 from Q4 |
 | ActiveMember Qn | active_member_qn | binary | Definition unconfirmed |
@@ -48,3 +61,6 @@ Data All uses Q1-Q4; Data Validasi uses Q2-Q5.
   `n_card_quarters` = 1 in Q1-Q4 but 2 in Q2-Q5).
 - `balance_change_pct` is undefined for customers with a zero starting balance (34.8% in Q1-Q4,
   26.4% in Q2-Q5); imputation is done only inside the modeling pipeline (fit on training data).
+
+## 4. Income bands (Indonesian Rupiah)
+Used in figures, SQL (`fn_income_group`) and the dashboard: `1) Zero`, `2) <=18M`, `3) 18-23M`, `4) 23-30M`, `5) >30M`, where M = million Rupiah (for example `3) 18-23M` = above Rp 18 million up to Rp 23 million).

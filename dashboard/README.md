@@ -25,3 +25,4 @@ no customer identifier or customer-level prediction is exported.
 - The dashboard uses aggregated tables and aggregate model metrics only. It contains no customer identifiers and no customer-level predictions.
 - The Power BI file (`.pbix`) is git-ignored by default, because a `.pbix` embeds the loaded data. Screenshots are published instead.
 - Footer text on every page: *Data: MySkill case-study dataset (aggregated). Unpaid Tagging definition not provided; results are associations, not causes.*
+- Monetary values are in Indonesian Rupiah (IDR); "M" in labels means million Rupiah.

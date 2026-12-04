@@ -4,7 +4,7 @@ End-to-end banking analytics portfolio project: data audit, feature engineering,
 SQL (PostgreSQL), statistical analysis, machine learning classification, shifted-window validation,
 Power BI dashboard and business report.
 
-> **Status: Phase 8 complete, Phase 9 (business report) next.**
+> **Status: Phase 9 complete, Phase 10 (final audit and publication) next.**
 > SQL scripts were executed locally and validated on 2026-11-28 (see [`sql/README.md`](sql/README.md)).
 
 ## Project status
@@ -19,12 +19,12 @@ Power BI dashboard and business report.
 | 6 | Machine learning | Done |
 | 7 | Validation and robustness | Done |
 | 8 | Power BI dashboard | Done |
-| 9 | Business report | Pending |
+| 9 | Business report | Done |
 | 10 | Final repository audit | Pending |
 
 ## Business problem
 Financial institutions need to understand customer behavior, monitor customer segments and identify patterns
-associated with unpaid-related tagging. This project studies customer demographics and quarterly banking behavior,
+associated with the Unpaid Tagging indicator. This project studies customer demographics and quarterly banking behavior,
 and evaluates whether machine learning can classify the **Unpaid Tagging** indicator on a shifted observation window.
 
 **Important:** the definition of Unpaid Tagging has not been provided. The project uses the neutral terms
@@ -52,6 +52,19 @@ differ. The validation is therefore a *shifted-window evaluation of the same pop
 **not included** in this repository (see [`data/README.md`](data/README.md)). No official data dictionary was provided, so all variable
 definitions are working assumptions documented in [`reports/assumptions_and_limitations.md`](reports/assumptions_and_limitations.md).
 The calendar meaning of Q1-Q5 is unknown.
+
+**Currency and units.** All monetary values (income and balances) are in **Indonesian Rupiah (IDR)**; "M" in band labels and figures means million Rupiah. The label *Avg. Annual Income/Month* does not state whether income is an annual or a monthly average, so income is analysed through bands and ranks.
+
+## Terminology
+| Term | Meaning in this project |
+|---|---|
+| **Unpaid Tagging** | Name of the binary indicator in the data (column `unpaid_tagging`). No official definition was provided, so it is **not** interpreted as default, delinquency or any other credit event. |
+| **tag** | Short form for a customer's Unpaid Tagging value in one observation window. |
+| **tagged / non-tagged** | Customers with Unpaid Tagging = 1 / = 0. |
+| **tagging rate** | Share of customers that are tagged, in a group or a window. |
+| **label** | The tag when it is used as the target of a model or compared between the two files (for example "label change"). |
+| **Data All / Data Validasi** | The two files: Q1-Q4 (development window) and Q2-Q5 (shifted window). |
+| **Rp, M** | Indonesian Rupiah; "M" in band labels and figures means million Rupiah (for example `<=18M` = up to Rp 18 million). |
 
 ## Tools
 Python (pandas, NumPy, scikit-learn, statsmodels, SciPy, matplotlib, seaborn), PostgreSQL, SQLAlchemy, Power BI, Git/GitHub.
@@ -118,6 +131,10 @@ Six-page Power BI dashboard built only from **aggregated tables** (no customer i
 
 The `.pbix` file is not committed (a `.pbix` embeds the loaded data); screenshots are published instead. Footer on every page: *Data: MySkill case-study dataset (aggregated). Unpaid Tagging definition not provided; results are associations, not causes.*
 
+## Final report
+The business research report (18 sections, with evidence labels separating facts, associations, model results, interpretation and recommendations) is in
+[`reports/final_report.pdf`](reports/final_report.pdf) and [`reports/final_report.md`](reports/final_report.md).
+
 ## Repository structure
 ```
 README.md
@@ -133,7 +150,7 @@ src/                  preprocessing, feature_engineering, eda, stats_utils, mode
 sql/                  PostgreSQL scripts, schema documentation, sql/README.md
 scripts/              export_dashboard_data.py (aggregated tables for Power BI)
 figures/              EDA charts (aggregate only)
-reports/              data quality report, data dictionary, EDA, statistical, ML and validation findings, model comparison, assumptions and limitations
+reports/              data quality report, data dictionary, EDA, statistical, ML and validation findings, model comparison, assumptions and limitations, final report (md, pdf)
 dashboard/            Power BI build guide, DAX measures, theme, screenshots (aggregated data only)
 models/               saved models (git-ignored)
 ```
@@ -181,7 +198,7 @@ The code in this repository is released under the [MIT License](LICENSE). The da
 remains the property of its provider.
 
 ## Limitations
-- Unpaid Tagging, ActiveMember, income and balance units are not formally defined.
+- The definitions of Unpaid Tagging and ActiveMember are not formally defined. Monetary values are in Indonesian Rupiah (IDR); whether income is an annual or a monthly average is not stated.
 - Q1-Q5 are not linked to calendar dates.
 - Same-customer shifted-window validation is not independent unseen-customer validation.
 - The tag is not stable across windows (2,042 labels differ), and the data may be constructed for teaching.

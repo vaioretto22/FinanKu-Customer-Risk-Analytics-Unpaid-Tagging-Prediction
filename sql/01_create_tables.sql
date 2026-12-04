@@ -54,7 +54,7 @@ CREATE TABLE dim_customer (
     customer_id     BIGINT PRIMARY KEY,
     branch_code     VARCHAR(10) NOT NULL REFERENCES dim_branch (branch_code),
     age             SMALLINT NOT NULL CHECK (age > 0),
-    income_measure  NUMERIC(18,2) NOT NULL CHECK (income_measure >= 0)   -- unit/currency unconfirmed
+    income_measure  NUMERIC(18,2) NOT NULL CHECK (income_measure >= 0)   -- Indonesian Rupiah (IDR); annual or monthly basis not stated
 );
 
 CREATE TABLE dim_observation_window (
@@ -97,7 +97,7 @@ CREATE INDEX idx_fcq_quarter          ON fact_customer_quarterly (quarter_label)
 CREATE INDEX idx_fut_window_tag       ON fact_unpaid_tagging (window_id, unpaid_tagging);
 
 -- ---------------------------------------------------------------------
--- Reusable grouping rules (same bands as the EDA notebook)
+-- Reusable grouping rules (same bands as the EDA notebook; income in Indonesian Rupiah, 'M' in the labels = million Rupiah)
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_age_group(p_age INTEGER) RETURNS TEXT
 LANGUAGE SQL IMMUTABLE AS $$

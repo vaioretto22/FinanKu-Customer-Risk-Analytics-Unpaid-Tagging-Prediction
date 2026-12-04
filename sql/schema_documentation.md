@@ -33,7 +33,7 @@ erDiagram
 - **Quarter-level canonical table:** the overlapping Q2-Q4 snapshots are checked for equality (`02_import_data.sql`, DO block) and the load stops with an error if any difference exists; nothing is committed in that case.
 - **Constraints:** primary keys, foreign keys, `CHECK` constraints (balance >= 0, binary flags in {0,1}, quarter label Q1-Q5, age > 0, income >= 0).
 - **Indexes:** branch, age, quarter label and (window, tag) on top of the primary-key indexes.
-- **Reusable rules:** `fn_age_group()` and `fn_income_group()` keep the same bands as the EDA notebook (income unit unconfirmed).
+- **Reusable rules:** `fn_age_group()` and `fn_income_group()` keep the same bands as the EDA notebook (income in Indonesian Rupiah; M = million Rupiah).
 - **Privacy:** Power BI views are pre-aggregated and expose no `customer_id` (checked at the end of `05_create_views.sql`).
 
 ## Scripts (run from the project root, in this order)

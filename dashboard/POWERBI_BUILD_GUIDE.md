@@ -1,7 +1,7 @@
 # Power BI build guide (Phase 8)
 
 Goal: a six-page dashboard (plus one hidden drill-through page) built **only from aggregated tables**. No customer identifier and no customer-level prediction is ever loaded.
-Terms: *tagged* = Unpaid Tagging 1 (definition not provided). The guide was written from standard Power BI Desktop features; menu names can differ slightly between versions.
+Terms: *tagged* = Unpaid Tagging 1 (definition not provided). Monetary values are in Indonesian Rupiah (IDR); "M" means million Rupiah. The guide was written from standard Power BI Desktop features; menu names can differ slightly between versions.
 
 ## 0. Prerequisites
 - Power BI Desktop (Windows; install from the Microsoft Store or microsoft.com). No sign-in is needed to build a report.
@@ -173,7 +173,7 @@ Reconcile the dashboard with the analytical results. Use a table visual or hover
 | Tagged (Data All / Data Validasi) | 2,019 / 2,709 |
 | Tagging rate | 26.70% / 35.83% |
 | Customers whose tag changes | 2,042 |
-| Average balance by quarter Q1..Q5 (millions, unit unconfirmed) | 53.17, 53.24, 53.29, 53.34, 58.49 |
+| Average balance by quarter Q1..Q5 (Rp million) | 53.17, 53.24, 53.29, 53.34, 58.49 |
 | Zero-balance rate Q1..Q5 | 34.8%, 26.4%, 20.5%, 15.4%, 15.4% |
 | Average products Q1..Q5 | 1.52, 1.60, 1.69, 1.78, 1.92 |
 | Active-member rate Q1..Q5 | 50.4%, 52.3%, 54.6%, 58.1%, 45.9% |
